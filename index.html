@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Kasir Toko</title>
+<meta name="theme-color" content="#1A1612"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Kasir Toko"/>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Kasir%20Toko%22,%22short_name%22:%22Kasir%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23F5F3EF%22,%22theme_color%22:%22%231A1612%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='20'%20fill='%23C8440A'/%3E%3Ctext%20y='.9em'%20font-size='80'%20x='10'%20fill='white'%20font-family='Arial'%20font-weight='bold'%3EK%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F5F3EF;--surface:#FFFFFF;--surface2:#FAFAF8;
+  --border:#E4DED5;--border2:#F0EBE4;
+  --text:#1A1612;--text2:#6B6050;--text3:#A8998A;
+  --accent:#C8440A;--accent2:#FEF0EA;--accent3:#FDDDD0;
+  --green:#15803D;--green2:#DCFCE7;--green3:#BBF7D0;
+  --blue:#1D4ED8;--blue2:#EFF6FF;
+  --yellow:#B45309;--yellow2:#FFFBEB;
+  --r:14px;--rs:10px;
+  --hdr:60px;--tbar:76px;
+  --fs-xs:11px;--fs-sm:13px;--fs-base:15px;--fs-lg:17px;--fs-xl:20px;--fs-2xl:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  padding-top:var(--hdr);
+  padding-bottom:var(--tbar);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HEADER ── */
+.hdr{
+  position:fixed;top:0;left:0;right:0;z-index:90;
+  height:var(--hdr);
+  background:var(--text);color:#fff;
+  padding:0 16px;
+  display:flex;align-items:center;gap:11px;
+}
+.hdr-logo{
+  width:36px;height:36px;background:var(--accent);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;letter-spacing:-1px;flex-shrink:0;
+}
+.hdr-title{font-size:var(--fs-base);font-weight:800;letter-spacing:-.3px}
+.hdr-sub{font-size:var(--fs-xs);color:rgba(255,255,255,.4);margin-top:1px}
+.hdr-right{margin-left:auto;display:flex;gap:7px}
+.btn-hdr{
+  padding:8px 13px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);border-radius:22px;
+  color:#fff;font-size:var(--fs-xs);font-weight:700;cursor:pointer;
+  font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.btn-hdr svg{width:13px;height:13px}
+
+/* ── WRAP ── */
+.wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
+
+/* ── CARD ── */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.card-head{
+  padding:13px 15px;border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;gap:8px;
+  font-size:var(--fs-sm);font-weight:700;letter-spacing:-.1px;
+}
+.card-head svg{width:16px;height:16px;color:var(--accent);flex-shrink:0}
+.card-body{padding:14px 15px}
+
+/* ── SEARCH ── */
+.sw{position:relative;z-index:10}
+.s-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text3);pointer-events:none}
+#search{
+  width:100%;padding:13px 38px 13px 40px;font-size:var(--fs-base);font-family:inherit;
+  border:2px solid var(--border);border-radius:var(--rs);
+  background:var(--bg);color:var(--text);outline:none;transition:border-color .2s;
+  font-weight:500;
+}
+#search:focus{border-color:var(--accent)}
+#search::placeholder{color:var(--text3);font-weight:400}
+#xbtn{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;border-radius:50%;background:var(--border);
+  border:none;cursor:pointer;display:none;align-items:center;justify-content:center;color:var(--text2);
+}
+#xbtn.on{display:flex}
+
+/* ── DROPDOWN ── */
+#dd{
+  position:absolute;top:calc(100% + 5px);left:0;right:0;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);
+  box-shadow:0 10px 30px rgba(0,0,0,.12);
+  max-height:220px;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  z-index:200;display:none;
+}
+#dd.on{display:block}
+.dr{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border2);gap:8px}
+.dr:last-child{border-bottom:none}
+.dr:active{background:var(--accent2)}
+.dn{font-size:var(--fs-base);font-weight:500;flex:1}
+.dn em{color:var(--accent);font-style:normal;font-weight:700}
+.dp{font-size:var(--fs-sm);color:var(--text2);font-weight:600;white-space:nowrap}
+.d-empty{padding:16px;text-align:center;color:var(--text3);font-size:var(--fs-sm)}
+
+/* ── SEL BAR ── */
+#sel-bar{
+  background:var(--accent2);border:1.5px solid var(--accent3);border-radius:var(--rs);
+  padding:10px 13px;display:none;align-items:center;gap:8px;margin-top:10px;
+}
+#sel-bar.on{display:flex}
+.sn{font-size:var(--fs-sm);font-weight:700;color:var(--accent);flex:1;line-height:1.3}
+
+/* ── INPUT ROW ── */
+.irow{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+.ig{display:flex;flex-direction:column;gap:5px}
+.il{font-size:var(--fs-xs);font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.iqty{
+  width:50px;padding:13px 6px;text-align:center;
+  font-size:var(--fs-lg);font-weight:700;font-family:inherit;
+  border:2px solid var(--border);border-radius:var(--rs);
+  background:var(--bg);color:var(--text);outline:none;
+  appearance: none;transition:border-color .2s;
+}
+.iqty::-webkit-outer-spin-button,.iqty::-webkit-inner-spin-button{-webkit-appearance:none}
+.iqty:focus{border-color:var
+  (--accent)}
+.ipr{
+  width:150px;padding:13px 10px;font-size:var(--fs-sm);font-weight:600;font-family:inherit;
+  border:2px solid var(--border);border-radius:var(--rs);
+  background:var(--bg);color:var(--text);outline:none;
+  appearance: none;transition:border-color .2s,background .2s;
+}
+.ipr::-webkit-outer-spin-button,.ipr::-webkit-inner-spin-button{-webkit-appearance:none}
+.ipr:focus{border-color:var(--accent)}
+.ipr.changed{border-color:var(--green);background:var(--green2)}
+#add-btn{
+  padding:13px 15px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);
+  font-family:inherit;font-size:var(--fs-sm);font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;
+}
+#add-btn:active{background:#9b3408}
+#add-btn:disabled{opacity:.35;pointer-events:none}
+#add-btn svg{width:16px;height:16px}
+.phint{font-size:var(--fs-xs);color:var(--text3);margin-top:6px;display:none;line-height:1.5}
+.phint b{color:var(--text2)}
+
+/* ── CART ── */
+.empty-st{padding:28px 0;text-align:center;color:var(--text3)}
+.empty-st svg{width:42px;height:42px;display:block;margin:0 auto 10px;color:var(--border)}
+.empty-st p{font-size:var(--fs-sm)}
+.ci{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--border2)}
+.ci:last-child{border-bottom:none}
+.ci-l{flex:1;min-width:0}
+.ci-name{font-size:var(--fs-base);font-weight:700;line-height:1.3;letter-spacing:-.1px}
+.ci-price{font-size:var(--fs-xs);color:var(--text3);margin-top:3px;font-weight:500}
+.ci-price.changed{color:var(--green)}
+.tag{display:inline-block;font-size:9px;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--green2);color:var(--green);margin:0 3px;vertical-align:middle}
+.orig{color:var(--text3);text-decoration:line-through;font-size:10px}
+.ci-ctrl{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cb{
+  width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);
+  background:var(--bg);cursor:pointer;font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;color:var(--text2);
+}
+.cb:active{background:var(--border)}
+.cn{font-size:var(--fs-base);font-weight:700;min-width:24px;text-align:center}
+.ci-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.ci-tot{font-size:var(--fs-base);font-weight:800;letter-spacing:-.2px}
+.ci-del{font-size:var(--fs-xs);color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit}
+
+/* ── BAYAR BTN ── */
+#bayar-btn{
+  width:100%;margin-top:12px;padding:15px;
+  background:var(--green);color:#fff;border:none;border-radius:var(--rs);
+  font-family:inherit;font-size:var(--fs-base);font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:-.2px;
+}
+#bayar-btn:active{background:#0f6030}
+#bayar-btn:disabled{opacity:.3;pointer-events:none}
+#bayar-btn svg{width:18px;height:18px}
+
+/* ── TOTAL BAR ── */
+.tbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:90;
+  height:var(--tbar);
+  background:var(--text);color:#fff;
+  padding:0 16px;
+  display:flex;align-items:center;gap:14px;
+}
+.tbar-l{flex:1}
+.tbar-label{font-size:var(--fs-xs);color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.tbar-amt{font-size:var(--fs-2xl);font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.tbar-sub{font-size:var(--fs-xs);color:rgba(255,255,255,.35);margin-top:1px}
+.btn-clear{
+  padding:9px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:22px;color:rgba(255,255,255,.8);font-size:var(--fs-xs);font-weight:700;
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.btn-clear:active{background:rgba(200,50,40,.5)}
+
+/* ── OVERLAY ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;backdrop-filter:blur(2px)}
+.ov.on{display:block}
+
+/* ── DRAWER BASE ── */
+.drawer{
+  position:fixed;bottom:0;left:0;right:0;z-index:301;
+  background:var(--surface);border-radius:20px 20px 0 0;
+  height:90vh;
+  display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,0,.67,0);
+}
+.drawer.on{transform:translateY(0)}
+.d-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 5px}
+.d-head{
+  padding:8px 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.d-title{font-size:var(--fs-base);font-weight:800;letter-spacing:-.2px}
+.d-close{
+  background:var(--bg);border:none;border-radius:50%;width:30px;height:30px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);
+}
+.d-srch{padding:10px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.d-srch input{
+  width:100%;padding:11px 13px;font-size:var(--fs-base);font-family:inherit;
+  border:2px solid var(--border);border-radius:var(--rs);
+  background:var(--bg);color:var(--text);outline:none;font-weight:500;
+}
+.d-srch input:focus{border-color:var(--accent)}
+.d-list{flex:1;overflow-y:scroll;-webkit-overflow-scrolling:touch;}
+
+/* ── DAFTAR ROW ── */
+.dl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border2)}
+.dl:last-child{border-bottom:none}
+.dl-no{font-size:var(--fs-xs);color:var(--text3);width:24px;flex-shrink:0;font-weight:600}
+.dl-name{font-size:var(--fs-sm);font-weight:600;flex:1;line-height:1.3}
+.dl-name em{color:var(--accent);font-style:normal}
+.dl-price-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.dl-price{font-size:var(--fs-sm);font-weight:700;color:var(--accent);white-space:nowrap}
+.dl-price-orig{font-size:10px;color:var(--text3);text-decoration:line-through;white-space:nowrap}
+.dl-price.edited{color:var(--green)}
+.dl-btn{
+  padding:8px 13px;background:var(--accent2);color:var(--accent);
+  border:1.5px solid var(--accent3);border-radius:8px;
+  font-size:var(--fs-xs);font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0;
+}
+.dl-btn:active{background:var(--accent3)}
+.dl-edit{
+  padding:7px 10px;background:var(--bg);color:var(--text2);
+  border:1.5px solid var(--border);border-radius:8px;
+  font-size:var(--fs-xs);font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0;
+}
+.dl-edit:active{background:var(--border)}
+.dl-btns{display:flex;gap:6px;flex-shrink:0}
+
+/* ── EDIT HARGA INLINE ── */
+.dl-edit-row{
+  display:none;align-items:center;gap:8px;
+  padding:8px 14px 10px;background:var(--blue2);
+  border-bottom:1px solid #BFDBFE;
+}
+.dl-edit-row.on{display:flex}
+.dl-edit-input{
+  flex:1;padding:9px 11px;font-size:var(--fs-sm);font-weight:700;font-family:inherit;
+  border:2px solid #93C5FD;border-radius:8px;
+  background:#fff;color:var(--text);outline:none;
+appearance: none;
+}
+.dl-edit-input::-webkit-outer-spin-button,.dl-edit-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.dl-edit-input:focus{border-color:var(--blue)}
+.dl-save-btn{
+  padding:9px 13px;background:var(--blue);color:#fff;border:none;border-radius:8px;
+  font-size:var(--fs-xs);font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;
+}
+.dl-save-btn:active{background:#1e40af}
+.dl-cancel-btn{
+  padding:9px 11px;background:var(--bg);color:var(--text2);
+  border:1.5px solid var(--border);border-radius:8px;
+  font-size:var(--fs-xs);font-weight:700;font-family:inherit;cursor:pointer;
+}
+
+/* ── LOG DRAWER ── */
+#log-drawer{
+  position:fixed;bottom:0;left:0;right:0;z-index:302;
+  background:var(--surface);border-radius:20px 20px 0 0;
+  height:90vh;display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,0,.67,0);
+}
+#log-drawer.on{transform:translateY(0)}
+.log-list{flex:1;overflow-y:scroll;-webkit-overflow-scrolling:touch;}
+.log-empty{padding:40px 20px;text-align:center;color:var(--text3)}
+.log-empty svg{width:46px;height:46px;display:block;margin:0 auto 12px;color:var(--border)}
+.log-empty p{font-size:var(--fs-sm);line-height:1.5}
+
+/* ── LOG ITEM ── */
+.li{padding:14px 16px;border-bottom:1px solid var(--border2);cursor:pointer}
+.li:active{background:var(--surface2)}
+.li-top{display:flex;align-items:flex-start;gap:8px}
+.li-info{flex:1;min-width:0}
+.li-num{font-size:var(--fs-xs);color:var(--text3);font-weight:600;margin-bottom:2px}
+.li-date{font-size:var(--fs-sm);font-weight:700;color:var(--text);letter-spacing:-.1px}
+.li-day{font-size:var(--fs-xs);color:var(--text3);margin-top:1px}
+.li-total{font-size:var(--fs-lg);font-weight:800;color:var(--text);letter-spacing:-.3px;white-space:nowrap}
+.li-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badge{
+  padding:4px 9px;border-radius:20px;font-size:var(--fs-xs);font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.badge.paid{background:var(--green2);color:var(--green)}
+.badge.unpaid{background:var(--yellow2);color:var(--yellow)}
+.li-items{font-size:var(--fs-xs);color:var(--text3);margin-top:4px}
+.li-toggle-btn{
+  font-size:var(--fs-xs);color:var(--blue);background:none;border:none;
+  font-family:inherit;font-weight:700;cursor:pointer;margin-top:6px;padding:0;
+}
+
+/* ── LOG DETAIL (accordion) ── */
+.li-detail{display:none;margin-top:10px;background:var(--surface2);border-radius:10px;overflow:hidden;border:1px solid var(--border2)}
+.li-detail.on{display:block}
+.li-detail-row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border2);gap:8px}
+.li-detail-row:last-child{border-bottom:none}
+.li-dr-name{font-size:var(--fs-sm);font-weight:600;flex:1}
+.li-dr-qty{font-size:var(--fs-xs);color:var(--text3);font-weight:500;white-space:nowrap}
+.li-dr-price{font-size:var(--fs-sm);font-weight:700;white-space:nowrap}
+
+/* ── LOG ACTIONS ── */
+.li-actions{display:flex;gap:8px;margin-top:10px}
+.btn-pay{
+  flex:1;padding:10px;border:none;border-radius:8px;
+  font-family:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;
+}
+.btn-pay.mark-paid{background:var(--green2);color:var(--green);border:1.5px solid var(--green3)}
+.btn-pay.mark-unpaid{background:var(--yellow2);color:var(--yellow);border:1.5px solid #FDE68A}
+.btn-del-log{
+  padding:10px 14px;background:var(--bg);color:var(--text3);
+  border:1.5px solid var(--border);border-radius:8px;
+  font-family:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">KS</div>
+  <div>
+    <div class="hdr-title">Kasir Toko</div>
+    <div class="hdr-sub">Sistem Penjualan</div>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-hdr" onclick="openLog()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Log
+    </button>
+    <button class="btn-hdr" onclick="openDrawer()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Harga
+    </button>
+  </div>
+</div>
+
+<!-- WRAP -->
+<div class="wrap">
+
+  <!-- INPUT -->
+  <div class="card">
+    <div class="card-head">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Cari &amp; Tambah Produk
+    </div>
+    <div class="card-body">
+      <div class="sw">
+        <svg class="s-ico" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" type="text" placeholder="Ketik nama produk..." autocomplete="off"/>
+        <button id="xbtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div id="dd"></div>
+      </div>
+
+      <div id="sel-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:var(--accent);flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span class="sn" id="sel-name">—</span>
+      </div>
+
+      <div class="irow">
+        <div class="ig">
+          <span class="il">Jml</span>
+          <input class="iqty" id="qty" type="number" value="1" min="1" max="9999"/>
+        </div>
+        <div class="ig" style="flex:1">
+          <span class="il">Harga (Rp)</span>
+          <input class="ipr" id="ipr" type="number" min="0" step="500" placeholder="—"/>
+        </div>
+        <button id="add-btn" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah
+        </button>
+      </div>
+      <div class="phint" id="phint">Harga asli: <b id="phint-val">—</b> — ubah jika harga langganan beda</div>
+    </div>
+  </div>
+
+  <!-- KERANJANG -->
+  <div class="card">
+    <div class="card-head">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Keranjang
+      <span id="cart-count" style="font-size:var(--fs-xs);color:var(--text3);font-weight:600;margin-left:auto">0 item</span>
+    </div>
+    <div style="padding:0 15px">
+      <div class="empty-st" id="empty-st">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <p>Belum ada produk dipilih</p>
+      </div>
+      <div id="cart-list"></div>
+    </div>
+    <div id="bayar-wrap" style="padding:0 15px 15px;display:none">
+      <button id="bayar-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Selesai &amp; Simpan Struk
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOTAL BAR -->
+<div class="tbar">
+  <div class="tbar-l">
+    <div class="tbar-label">Total Belanja</div>
+    <div class="tbar-amt" id="total-amt">Rp 0</div>
+    <div class="tbar-sub" id="total-sub">0 produk</div>
+  </div>
+  <button class="btn-clear" id="btn-clear">Hapus Semua</button>
+</div>
+
+<!-- OVERLAY -->
+<div class="ov" id="ov" onclick="closeAll()"></div>
+
+<!-- DRAWER DAFTAR HARGA -->
+<div class="drawer" id="drawer">
+  <div class="d-handle"></div>
+  <div class="d-head">
+    <span class="d-title">📋 Daftar Harga</span>
+    <button class="d-close" onclick="closeDrawer()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="d-srch">
+    <input id="d-search" type="text" placeholder="Cari produk di daftar..." oninput="filterD(this.value)"/>
+  </div>
+  <div class="d-list" id="d-list"></div>
+</div>
+
+<!-- DRAWER LOG -->
+<div id="log-drawer">
+  <div class="d-handle"></div>
+  <div class="d-head">
+    <span class="d-title">🧾 Log Pembayaran</span>
+    <button class="d-close" onclick="closeLog()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="log-list" id="log-list"></div>
+</div>
+
+<script>
+// ─── DATA PRODUK ───
+const P_ORIG=[
+  {n:"Ampera",p:85000},{n:"Amplang Belimo",p:85000},{n:"Amplang Siluk",p:85000},
+  {n:"Arjuna",p:80000},{n:"Bentul",p:80000},{n:"Bibir Liontin",p:80000},
+  {n:"Bocil",p:56000},{n:"Bp Dacil",p:85000},{n:"Bumbon/Loreng",p:60000},
+  {n:"Casava",p:195000},{n:"Damar Besar",p:41000},{n:"Damar Kecil",p:42000},
+  {n:"Dawu Onta",p:93000},{n:"Dele",p:70000},{n:"Dorang",p:73000},
+  {n:"Emping Melati",p:375000},{n:"Emping Los",p:375000},{n:"Farzana",p:78000},
+  {n:"Gadung",p:34000},{n:"Gunung Merapi",p:85000},{n:"Ikan Fuji",p:122000},
+  {n:"Wilco 1 Biji",p:11000},{n:"Wikco Dus",p:528000},{n:"Ikan Merah/Warna",p:87000},
+  {n:"Impala MS 2cm",p:55000},{n:"Impala MS 7cm",p:54000},{n:"Jengkol Belimo",p:85000},
+  {n:"Jengkol Onta",p:93000},{n:"Kakap",p:79000},{n:"Keong Singo",p:85000},
+  {n:"Mawar Singo",p:86000},{n:"Keong Mini GM",p:85000},{n:"Kerang Makmur",p:138000},
+  {n:"Kulit Sapi",p:80000},{n:"Lapis Biru",p:120000},{n:"Lapis Ijo",p:135000},
+  {n:"Layur",p:70000},{n:"Libra",p:148000},{n:"Linda Los",p:150000},
+  {n:"Linda Pack",p:180000},{n:"Lonjong Belimbing",p:85000},{n:"M. Makmur 1kg",p:163000},
+  {n:"Makroni Sepat",p:145000},{n:"Makroni Nino",p:80000},{n:"Manggar Bandeng",p:75000},
+  {n:"Manggar Angsa",p:73000},{n:"Manggar Bader",p:75000},{n:"Mawar Cahaya",p:78000},
+  {n:"Mawar Kakap Merah",p:78000},{n:"Mawar Kencana",p:78000},{n:"Mawar Singo 89",p:89000},
+  {n:"Mawar Mini LK/MJ",p:70000},{n:"Maxi",p:45000},{n:"Miler Kuning/Putih",p:50000},
+  {n:"Mimi SW",p:85000},{n:"Mini Kakap Merah",p:78000},{n:"Mini Onta",p:93000},
+  {n:"Minitop Dacil",p:80000},{n:"Minitop Unyil",p:81000},{n:"Nuri Bawang",p:82000},
+  {n:"Pahala",p:175000},{n:"Palapa Merah",p:78000},{n:"Palapa Putih",p:84000},
+  {n:"Palapa Merah Pack",p:82000},{n:"Palapa Putih Pack",p:88000},{n:"Panda",p:81000},
+  {n:"Pedes 1/2 Nuri",p:82000},{n:"Pedes 1/4 Nuri",p:84000},{n:"Pedes GK",p:88000},
+  {n:"Pentil",p:58000},{n:"Pentol Alibaba",p:75000},{n:"Pentol Pak Kumis",p:75000},
+  {n:"Pesawat",p:70000},{n:"Pesta B/K",p:79000},{n:"Poss",p:62000},
+  {n:"Potato Dacil",p:91000},{n:"Potato Palu Agung",p:90000},{n:"Puli Arjuna",p:45000},
+  {n:"Puli Bintang",p:45000},{n:"Rante Onta",p:93000},{n:"Rempelan Udang",p:75000},
+  {n:"Renginan Mawar",p:20000},{n:"Renginan Pati",p:56000},{n:"Sadariah",p:50000},
+  {n:"Semar",p:80000},{n:"Sentosa",p:75000},{n:"Stik Jempol",p:67000},
+  {n:"Su Dacil",p:79000},{n:"Su Unyil",p:80000},{n:"Tahu",p:67000},
+  {n:"Tales/Poco",p:58000},{n:"Taro Warna/Putih",p:80000},{n:"Telo Lotak",p:40000},
+  {n:"Tempe Coklat",p:71000},{n:"Tempe Putih",p:75000},{n:"Terigu",p:70000},
+  {n:"Tiga Burung",p:58000},{n:"Tongkol Putih",p:82000},{n:"Trasi Dacil",p:75000},
+  {n:"Trasi GK",p:80000},{n:"Trasi Liontin",p:80000},{n:"Trasi Nuri",p:78000},
+  {n:"Udang GK",p:85000},{n:"Udang Kelapa",p:125000},{n:"Udang Sueb",p:125000},
+  {n:"Udang Valentine",p:110000},{n:"Udang Pak Jo",p:146000},{n:"Upil",p:65000},
+  {n:"Uyel Bakung",p:82000},{n:"Uyel Belimbing",p:85000},{n:"Uyel NC",p:82000},
+  {n:"Uyel PR",p:87000},{n:"Uyel Sari Bumi",p:83000},{n:"Uyel Polos",p:80000},
+  {n:"Kentang",p:90000},{n:"Keong AR",p:90000},{n:"Iris",p:78000},
+  {n:"Bawang Mau I",p:60000},{n:"Amplang Mau I",p:80000},{n:"Udang Mau I",p:75000},
+  {n:"Balado",p:85000},{n:"Jengkol Mau I",p:65000},{n:"Toply",p:75000},
+  {n:"Seng Mau I",p:75000},{n:"Dawu Mau I",p:75000},{n:"Lidah Mau I",p:65000},
+  {n:"Makaroni Bantet",p:152000}
+];
+
+// ─── STATE ───
+const fmt=n=>"Rp "+n.toLocaleString("id-ID");
+const $=id=>document.getElementById(id);
+
+// Harga yang bisa diedit (override), disimpan di localStorage
+let priceOverrides={};
+try{priceOverrides=JSON.parse(localStorage.getItem("priceOverrides")||"{}");}catch(e){}
+
+// P adalah daftar produk + override harga
+function getP(){
+  return P_ORIG.map(p=>({n:p.n,p:priceOverrides[p.n]??p.p,pOrig:p.p}));
+}
+
+let sel=null,cart=[],ddi=[],ddIdx=-1;
+let paymentLog=[];
+try{paymentLog=JSON.parse(localStorage.getItem("paymentLog")||"[]");}catch(e){}
+
+const searchEl=$("search"),xbtn=$("xbtn"),dd=$("dd");
+const selBar=$("sel-bar"),selName=$("sel-name");
+const qty=$("qty"),ipr=$("ipr"),phint=$("phint"),phintVal=$("phint-val");
+const addBtn=$("add-btn"),cartList=$("cart-list"),emptySt=$("empty-st");
+const cartCount=$("cart-count"),totalAmt=$("total-amt"),totalSub=$("total-sub");
+
+// ─── HELPERS ───
+function hl(t,q){
+  if(!q)return t;
+  return t.replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<em>$1</em>");
+}
+function savePrices(){localStorage.setItem("priceOverrides",JSON.stringify(priceOverrides));}
+function saveLog(){localStorage.setItem("paymentLog",JSON.stringify(paymentLog));}
+
+// ─── DAYS ───
+const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function fmtDate(iso){
+  const d=new Date(iso);
+  return`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+}
+function fmtTime(iso){
+  const d=new Date(iso);
+  return d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+}
+
+// ─── DROPDOWN ───
+function showDD(q){
+  const P=getP();
+  if(!q){dd.className="";return}
+  const hits=P.filter(p=>p.n.toLowerCase().includes(q.toLowerCase())).slice(0,15);
+  if(!hits.length){dd.innerHTML='<div class="d-empty">Tidak ditemukan</div>';dd.className="on";return}
+  ddi=hits;ddIdx=-1;
+  dd.innerHTML=hits.map((p,i)=>
+    `<div class="dr" data-i="${i}"><span class="dn">${hl(p.n,q)}</span><span class="dp">${fmt(p.p)}</span></div>`
+  ).join("");
+  dd.className="on";
+  dd.querySelectorAll(".dr").forEach((el,i)=>{
+    el.addEventListener("mousedown",e=>{e.preventDefault();pick(ddi[i])});
+    let _sy=0,_mv=false;
+    el.addEventListener("touchstart",e=>{_sy=e.touches[0].clientY;_mv=false;},{passive:true});
+    el.addEventListener("touchmove",e=>{if(Math.abs(e.touches[0].clientY-_sy)>8)_mv=true;},{passive:true});
+    el.addEventListener("touchend",e=>{if(!_mv){e.preventDefault();pick(ddi[i]);}});
+  });
+}
+
+function pick(p){
+  sel=p;
+  searchEl.value=p.n;
+  selName.textContent=p.n;
+  selBar.className="on";
+  ipr.value=p.p;
+  ipr.className="ipr";
+  phint.style.display="block";
+  phintVal.textContent=fmt(p.p);
+  addBtn.disabled=false;
+  dd.className="";
+  xbtn.className="on";
+  setTimeout(()=>{
+  qty.focus();
+  const val = qty.value;
+  qty.value = "";
+  qty.value = val;
+},100);
+}
+
+searchEl.addEventListener("input",()=>{
+  const q=searchEl.value.trim();
+  xbtn.className=q?"on":"";
+  if(!q){sel=null;selBar.className="";addBtn.disabled=true;}
+  showDD(q);
+});
+searchEl.addEventListener("blur",()=>setTimeout(()=>dd.className="",250));
+xbtn.addEventListener("click",()=>{
+  searchEl.value="";sel=null;selBar.className="";addBtn.disabled=true;
+  xbtn.className="";dd.className="";ipr.value="";phint.style.display="none";
+  ipr.className="ipr";searchEl.focus();
+});
+ipr.addEventListener("input",()=>{
+  if(!sel)return;
+  ipr.className="ipr"+(parseInt(ipr.value)!==sel.p?" changed":"");
+});
+
+// ─── ADD TO CART ───
+function doAdd(){
+  if(!sel)return;
+  const q=Math.max(1,parseInt(qty.value)||1);
+  const price=Math.max(0,parseInt(ipr.value)||0);
+  const orig=sel.p;
+  const changed=price!==orig;
+  const ex=cart.find(c=>c.name===sel.n);
+  if(ex){ex.qty+=q;ex.price=price;ex.orig=orig;ex.changed=changed;ex.total=ex.qty*price;}
+  else{cart.push({name:sel.n,price,orig,changed,qty:q,total:q*price});}
+  renderCart();
+  searchEl.value="";sel=null;selBar.className="";addBtn.disabled=true;
+  xbtn.className="";qty.value=1;ipr.value="";phint.style.display="none";ipr.className="ipr";
+  searchEl.focus();
+}
+addBtn.addEventListener("click",doAdd);
+qty.addEventListener("keydown",e=>{if(e.key==="Enter")doAdd()});
+ipr.addEventListener("keydown",e=>{if(e.key==="Enter")doAdd()});
+
+// ─── RENDER CART ───
+function renderCart(){
+  const tot=cart.reduce((s,c)=>s+c.total,0);
+  const totQ=cart.reduce((s,c)=>s+c.qty,0);
+  cartCount.textContent=cart.length+" item";
+  totalAmt.textContent=fmt(tot);
+  totalSub.textContent=totQ+" produk";
+  emptySt.style.display=cart.length?"none":"";
+  $("bayar-wrap").style.display=cart.length?"block":"none";
+  cartList.innerHTML=cart.map((c,i)=>{
+    const ph=c.changed
+      ?`${fmt(c.price)}<span class="tag">langganan</span><span class="orig">${fmt(c.orig)}</span>`
+      :fmt(c.price);
+    return`<div class="ci">
+      <div class="ci-l">
+        <div class="ci-name">${c.name}</div>
+        <div class="ci-price${c.changed?" changed":""}">${ph}</div>
+        <div class="ci-ctrl">
+          <button class="cb" data-a="m" data-i="${i}">−</button>
+          <span class="cn">${c.qty}</span>
+          <button class="cb" data-a="p" data-i="${i}">+</button>
+        </div>
+      </div>
+      <div class="ci-r">
+        <div class="ci-tot">${fmt(c.total)}</div>
+        <button class="ci-del" data-i="${i}">Hapus</button>
+      </div>
+    </div>`;
+  }).join("");
+  cartList.querySelectorAll(".cb").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const i=+b.dataset.i;
+      b.dataset.a==="p"?cart[i].qty++:cart[i].qty--;
+      if(cart[i].qty<=0){cart.splice(i,1);renderCart();return;}
+      cart[i].total=cart[i].qty*cart[i].price;
+      renderCart();
+    });
+  });
+  cartList.querySelectorAll(".ci-del").forEach(b=>{
+    b.addEventListener("click",()=>{cart.splice(+b.dataset.i,1);renderCart();});
+  });
+}
+
+$("btn-clear").addEventListener("click",()=>{
+  if(cart.length&&confirm("Hapus semua item keranjang?")){{cart=[];renderCart();}}
+});
+
+// ─── BAYAR / SIMPAN STRUK ───
+$("bayar-btn").addEventListener("click",()=>{
+  if(!cart.length)return;
+  const tot=cart.reduce((s,c)=>s+c.total,0);
+  const struk={
+    id:"STR-"+Date.now(),
+    ts:new Date().toISOString(),
+    items:cart.map(c=>({...c})),
+    total:tot,
+    paid:false
+  };
+  paymentLog.unshift(struk);
+  saveLog();
+  cart=[];
+  renderCart();
+  alert("✅ Struk disimpan!");
+});
+
+// ─── OVERLAY & DRAWER ───
+function closeAll(){closeDrawer();closeLog();}
+function openDrawer(){
+  $("ov").className="ov on";
+  $("drawer").className="drawer on";
+  $("log-drawer").className="";
+  $("d-search").value="";
+  filterD("");
+  setTimeout(()=>$("d-search").focus(),300);
+}
+function closeDrawer(){
+  $("ov").className="ov";
+  $("drawer").className="drawer";
+}
+
+// ─── FILTER DAFTAR HARGA ───
+let editingIdx=null;
+function filterD(q){
+  const P=getP();
+  const list=$("d-list");
+  const hits=P.filter(p=>!q||p.n.toLowerCase().includes(q.toLowerCase()));
+  list.innerHTML=hits.map((p,i)=>{
+    const isEdited=priceOverrides[p.n]!==undefined;
+    const priceHTML=isEdited
+      ?`<div class="dl-price edited">${fmt(p.p)}</div><div class="dl-price-orig">${fmt(p.pOrig)}</div>`
+      :`<div class="dl-price">${fmt(p.p)}</div>`;
+    return`<div>
+      <div class="dl" data-i="${i}">
+        <span class="dl-no">${P_ORIG.indexOf(P_ORIG.find(x=>x.n===p.n))+1}</span>
+        <span class="dl-name">${hl(p.n,q)}</span>
+        <div class="dl-price-wrap">${priceHTML}</div>
+        <div class="dl-btns">
+          <button class="dl-edit" data-i="${i}" title="Edit harga">✏️</button>
+          <button class="dl-btn" data-i="${i}">Pilih</button>
+        </div>
+      </div>
+      <div class="dl-edit-row" id="edit-row-${i}">
+        <input class="dl-edit-input" id="edit-inp-${i}" type="number" value="${p.p}" min="0" step="500" placeholder="Harga baru"/>
+        <button class="dl-save-btn" data-i="${i}">Simpan</button>
+        <button class="dl-cancel-btn" data-i="${i}">Batal</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  // Touch-safe events
+  list.querySelectorAll(".dl-btn").forEach(btn=>{
+    let _sy=0,_mv=false;
+    btn.addEventListener("touchstart",e=>{_sy=e.touches[0].clientY;_mv=false;},{passive:true});
+    btn.addEventListener("touchmove",e=>{if(Math.abs(e.touches[0].clientY-_sy)>8)_mv=true;},{passive:true});
+    btn.addEventListener("touchend",e=>{if(!_mv){e.preventDefault();const p=hits[+btn.dataset.i];qpick(p.n,p.p);}});
+    btn.addEventListener("click",()=>{const p=hits[+btn.dataset.i];qpick(p.n,p.p);});
+  });
+
+  // Edit harga button
+  list.querySelectorAll(".dl-edit").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const i=+btn.dataset.i;
+      // tutup yang lain
+      list.querySelectorAll(".dl-edit-row").forEach((r,ri)=>{if(ri!==i)r.className="dl-edit-row";});
+      const row=$("edit-row-"+i);
+      const inp=$("edit-inp-"+i);
+      if(row.classList.contains("on")){row.className="dl-edit-row";}
+      else{row.className="dl-edit-row on";inp.focus();inp.select();}
+    });
+  });
+
+  // Simpan harga
+  list.querySelectorAll(".dl-save-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const i=+btn.dataset.i;
+      const p=hits[i];
+      const inp=$("edit-inp-"+i);
+      const newPrice=parseInt(inp.value);
+      if(!newPrice||newPrice<0){inp.focus();return;}
+      priceOverrides[p.n]=newPrice;
+      savePrices();
+      filterD($("d-search").value);
+    });
+  });
+
+  // Batal
+  list.querySelectorAll(".dl-cancel-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      $("edit-row-"+btn.dataset.i).className="dl-edit-row";
+    });
+  });
+}
+
+function qpick(name,price){
+  closeDrawer();
+  const P=getP();
+  const found=P.find(p=>p.n===name);
+  pick({n:name,p:price,pOrig:found?found.pOrig:price});
+  searchEl.value=name;
+}
+
+// ─── LOG ───
+function openLog(){
+  $("ov").className="ov on";
+  $("log-drawer").className="on";
+  $("drawer").className="drawer";
+  renderLog();
+}
+function closeLog(){
+  $("ov").className="ov";
+  $("log-drawer").className="";
+}
+
+function renderLog(){
+  const container=$("log-list");
+  if(!paymentLog.length){
+    container.innerHTML=`<div class="log-empty">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <p>Belum ada struk tersimpan.<br>Selesaikan transaksi dulu.</p>
+    </div>`;
+    return;
+  }
+  container.innerHTML=paymentLog.map((s,idx)=>`
+    <div class="li" id="li-${idx}">
+      <div class="li-top">
+        <div class="li-info">
+          <div class="li-num">${s.id}</div>
+          <div class="li-date">${fmtDate(s.ts)}</div>
+          <div class="li-day">${fmtTime(s.ts)} · ${s.items.length} produk</div>
+        </div>
+        <div class="li-right">
+          <div class="li-total">${fmt(s.total)}</div>
+          <span class="badge ${s.paid?"paid":"unpaid"}">${s.paid?"✓ Lunas":"⏳ Belum Bayar"}</span>
+        </div>
+      </div>
+      <div class="li-items">${s.items.map(c=>c.name+(c.qty>1?" ×"+c.qty:"")).join(" · ")}</div>
+      <button class="li-toggle-btn" data-idx="${idx}">Lihat detail ▾</button>
+      <div class="li-detail" id="detail-${idx}">
+        ${s.items.map(c=>`
+          <div class="li-detail-row">
+            <span class="li-dr-name">${c.name}</span>
+            <span class="li-dr-qty">×${c.qty}</span>
+            <span class="li-dr-price">${fmt(c.total)}</span>
+          </div>
+        `).join("")}
+        <div class="li-detail-row" style="background:var(--surface2)">
+          <span class="li-dr-name" style="font-weight:800">Total</span>
+          <span class="li-dr-price" style="font-weight:900;color:var(--accent)">${fmt(s.total)}</span>
+        </div>
+      </div>
+      <div class="li-actions">
+        <button class="btn-pay ${s.paid?"mark-unpaid":"mark-paid"}" data-idx="${idx}">
+          ${s.paid?"Tandai Belum Bayar":"Tandai Lunas"}
+        </button>
+        <button class="btn-del-log" data-idx="${idx}">Hapus</button>
+      </div>
+    </div>
+  `).join("");
+
+  // Toggle detail
+  container.querySelectorAll(".li-toggle-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const idx=+btn.dataset.idx;
+      const d=$("detail-"+idx);
+      const open=d.classList.contains("on");
+      d.className="li-detail"+(open?"":" on");
+      btn.textContent=open?"Lihat detail ▾":"Sembunyikan ▴";
+    });
+  });
+
+  // Toggle paid
+  container.querySelectorAll(".btn-pay").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const idx=+btn.dataset.idx;
+      paymentLog[idx].paid=!paymentLog[idx].paid;
+      saveLog();
+      renderLog();
+    });
+  });
+
+  // Delete log
+  container.querySelectorAll(".btn-del-log").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      if(confirm("Hapus struk ini?")){{paymentLog.splice(+btn.dataset.idx,1);saveLog();renderLog();}}
+    });
+  });
+}
+
+// ─── INIT ───
+renderCart();
+filterD("");
+
+// ─── PWA: SERVICE WORKER ───
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='kasir-v1';
+    const FILES=['/'];
+    self.addEventListener('install',e=>{
+      e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate',e=>{
+      e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch',e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))));
+    });
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// ─── PWA: INSTALL BANNER ───
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  const banner=document.getElementById('install-banner');
+  if(banner)banner.style.display='flex';
+});
+window.addEventListener('appinstalled',()=>{
+  const banner=document.getElementById('install-banner');
+  if(banner)banner.style.display='none';
+  deferredPrompt=null;
+});
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});
+  const banner=document.getElementById('install-banner');
+  if(banner)banner.style.display='none';
+}
+</script>
+
+<!-- PWA INSTALL BANNER -->
+<div id="install-banner" style="
+  display:none;position:fixed;bottom:calc(var(--tbar) + 10px);left:12px;right:12px;z-index:500;
+  background:#1A1612;color:#fff;border-radius:14px;padding:12px 14px;
+  align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+">
+  <div style="font-size:28px">📦</div>
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:800;">Install Kasir Toko</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;">Pasang di homescreen HP kamu</div>
+  </div>
+  <button onclick="installApp()" style="
+    padding:9px 14px;background:#C8440A;color:#fff;border:none;border-radius:9px;
+    font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+  ">Install</button>
+  <button onclick="this.parentElement.style.display='none'" style="
+    background:rgba(255,255,255,.1);border:none;border-radius:8px;color:#fff;
+    width:28px;height:28px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
+  ">×</button>
+</div>
+
+</body>
+</html>
